@@ -103,7 +103,7 @@ body {
 }
 
 a { color: inherit; text-decoration: none; }
-button, input { font: inherit; color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
 img { max-width: 100%; height: auto; display: block; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 10px; }
 
@@ -1255,6 +1255,21 @@ footer {
   display: none;
 }
 .cookie-pill.show { display: inline-flex; align-items: center; gap: 7px; }
+.refer-pill {
+  position: fixed; right: 18px; bottom: 18px; z-index: 45;
+  padding: 9px 14px; border-radius: 999px; border: var(--liquid-border);
+  background: var(--surface-strong); backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-card), var(--liquid-rim);
+  font-size: 0.76rem; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.refer-field-label { display: block; margin: 14px 0 6px; font-size: 0.8rem; font-weight: 700; }
+.refer-field {
+  width: 100%; padding: 11px 13px; border: 1px solid var(--line-strong);
+  border-radius: 14px; background: var(--surface-muted); color: var(--text);
+}
+.refer-field-message { resize: vertical; }
+.refer-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 
 .overlay {
   position: fixed;
@@ -2133,6 +2148,13 @@ body.page-ready .hero-grid > div:first-child > *:nth-child(7) { animation-delay:
 
 <button type="button" class="cookie-pill" id="cookiePill" aria-label="Cookie settings">Cookie settings</button>
 
+<button type="button" class="refer-pill" id="referPill" aria-label="Refer Priyanshu Sharma's portfolio">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+    <path d="M12 2C6.477 2 2 6.145 2 11.259c0 2.913 1.454 5.512 3.726 7.21V22l3.405-1.869c.909.252 1.871.388 2.869.388 5.523 0 10-4.145 10-9.259C22 6.145 17.523 2 12 2zm1.064 12.463-2.546-2.716-4.968 2.716 5.465-5.8 2.608 2.716 4.906-2.716-5.465 5.8z"/>
+  </svg>
+  <span>Refer</span>
+</button>
+
 <!-- Structured Cookie Consent Popup -->
 <div class="overlay" id="cookieOverlay" role="dialog" aria-modal="true" aria-labelledby="cookieTitle">
   <div class="dialog">
@@ -2212,6 +2234,28 @@ body.page-ready .hero-grid > div:first-child > *:nth-child(7) { animation-delay:
     <p id="certModalMeta"></p>
     <div class="dialog-actions">
       <button type="button" class="btn btn-outline" id="certDone">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Portfolio Referral Modal -->
+<div class="overlay" id="referOverlay" role="dialog" aria-modal="true" aria-labelledby="referModalTitle">
+  <div class="dialog">
+    <button type="button" class="close-x" id="referClose" aria-label="Close referral dialog">×</button>
+    <div class="sec-kicker"><span class="num">SHARE</span> PORTFOLIO REFERRAL</div>
+    <h2 id="referModalTitle">Refer Priyanshu Sharma.</h2>
+    <p>Share this portfolio with someone who might be interested in Priyanshu's work.</p>
+    <label class="refer-field-label" for="referLinkInput">Portfolio link</label>
+    <input class="refer-field" id="referLinkInput" type="url" value="https://priyanshu-sh-p.github.io/p/" readonly>
+    <label class="refer-field-label" for="referMessageBox">Message</label>
+    <textarea class="refer-field refer-field-message" id="referMessageBox" rows="4">I thought you might be interested in Priyanshu Sharma's portfolio: https://priyanshu-sh-p.github.io/p/</textarea>
+    <div class="refer-actions">
+      <button type="button" class="btn btn-outline" id="copyReferLinkBtn">Copy Link</button>
+      <button type="button" class="btn btn-outline" id="copyReferMsgBtn">Copy Full Message</button>
+      <button type="button" class="btn btn-primary" id="shareReferBtn">Share</button>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-outline" id="referDone">Close</button>
     </div>
   </div>
 </div>
@@ -2492,11 +2536,73 @@ cookieOverlay?.addEventListener("click", e => {
   }
 });
 
+const referOverlay = $("#referOverlay");
+const referPill = $("#referPill");
+const referLinkInput = $("#referLinkInput");
+const referMessageBox = $("#referMessageBox");
+const copyReferLinkBtn = $("#copyReferLinkBtn");
+const copyReferMsgBtn = $("#copyReferMsgBtn");
+const shareReferBtn = $("#shareReferBtn");
+
+async function copyTextSafe(text, btn, defaultLabel) {
+  let ok = false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    }
+  } catch (e) {}
+  if (!ok) {
+    const temp = document.createElement("textarea");
+    temp.value = text;
+    temp.style.position = "fixed";
+    temp.style.opacity = "0";
+    document.body.appendChild(temp);
+    temp.select();
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(temp);
+  }
+  if (btn) {
+    btn.textContent = ok ? "Copied ✓" : "Select & Copy";
+    setTimeout(() => { btn.textContent = defaultLabel; }, 1800);
+  }
+}
+
+referPill?.addEventListener("click", () => referOverlay?.classList.add("show"));
+$("#referClose")?.addEventListener("click", () => referOverlay?.classList.remove("show"));
+$("#referDone")?.addEventListener("click", () => referOverlay?.classList.remove("show"));
+referOverlay?.addEventListener("click", e => {
+  if (e.target === referOverlay) referOverlay.classList.remove("show");
+});
+
+copyReferLinkBtn?.addEventListener("click", () => {
+  copyTextSafe(referLinkInput?.value || "https://priyanshu-sh-p.github.io/p/", copyReferLinkBtn, "Copy Link");
+});
+copyReferMsgBtn?.addEventListener("click", () => {
+  copyTextSafe(referMessageBox?.value || "", copyReferMsgBtn, "Copy Full Message");
+});
+shareReferBtn?.addEventListener("click", async () => {
+  const url = referLinkInput?.value || "https://priyanshu-sh-p.github.io/p/";
+  const text = referMessageBox?.value || "";
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "Priyanshu Sharma — Portfolio",
+        text,
+        url
+      });
+      return;
+    } catch (e) {}
+  }
+  copyTextSafe(text, shareReferBtn, "Share");
+});
+
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
     certOverlay?.classList.remove("show");
     policyOverlay?.classList.remove("show");
     cookieOverlay?.classList.remove("show");
+    referOverlay?.classList.remove("show");
     navlinks?.classList.remove("open");
   }
 });
