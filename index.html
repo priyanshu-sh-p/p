@@ -1210,6 +1210,32 @@ footer {
   font-weight: 800;
 }
 .back-top-btn:hover { border-color: var(--primary); color: var(--primary); }
+.footer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.footer-social-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: var(--liquid-border);
+  background: var(--surface-strong);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 4px 12px rgba(15, 19, 36, 0.06), var(--liquid-rim);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.footer-social-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  color: var(--primary);
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.16), var(--liquid-rim);
+}
 
 /* Cookie & Modals */
 .cookie-pill {
@@ -2086,7 +2112,22 @@ body.page-ready .hero-grid > div:first-child > *:nth-child(7) { animation-delay:
       <button type="button" data-policy="terms">Terms & Conditions</button>
       <button type="button" id="cookieSettings">Cookie Settings</button>
     </div>
-    <button type="button" class="back-top-btn" id="backTop" aria-label="Back to top" title="Back to top">↑</button>
+    <div class="footer-actions">
+      <a class="footer-social-btn" href="https://www.instagram.com/ig_priyanshu2012/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram (@ig_priyanshu2012)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+        </svg>
+      </a>
+      <a class="footer-social-btn" href="mailto:team.owl.study@gmail.com" aria-label="Email Priyanshu Sharma" title="Email (team.owl.study@gmail.com)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="2"/>
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+        </svg>
+      </a>
+      <button type="button" class="back-top-btn" id="backTop" aria-label="Back to top" title="Back to top">↑</button>
+    </div>
   </div>
 </footer>
 
